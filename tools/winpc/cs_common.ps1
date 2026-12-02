@@ -12,7 +12,7 @@ $Editor6000 = 'C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe'
 $Editor7000 = 'C:\Program Files\Unity\Hub\Editor\7000.0.0a23\Editor\Unity.exe'
 
 # 撮影の方式: title(ウィンドウのタイトルで取る) か rect(デスクトップの矩形で取る)。W5 で黒い画面なら rect に変える
-$CaptureMode = 'title'
+$CaptureMode = 'rect'
 $WindowTitle = 'CsBench'
 
 # ビルドの入口(CsBench/Editor/CsBenchBuild.cs の名前空間・クラス・メソッド)

@@ -94,7 +94,11 @@ foreach ($it in $plan) {
             if ($CaptureMode -eq 'rect' -and $h -ne [IntPtr]::Zero) {
                 $rc = New-Object CsWin+RECT
                 [void][CsWin]::GetWindowRect($h, [ref]$rc)
-                $ffArgs += "-offset_x $($rc.Left) -offset_y $($rc.Top) -video_size 1920x1080 -i desktop "
+                # 窓が 1920x1080 でなければ実寸を使う(h264 は偶数が要る)
+                $vw = $rc.Right - $rc.Left; $vh = $rc.Bottom - $rc.Top
+                if ($vw -lt 2 -or $vh -lt 2) { $vw = 1920; $vh = 1080 }
+                $vw -= $vw % 2; $vh -= $vh % 2
+                $ffArgs += "-offset_x $($rc.Left) -offset_y $($rc.Top) -video_size $($vw)x$($vh) -i desktop "
             } else {
                 $ffArgs += "-i title=$WindowTitle "
             }

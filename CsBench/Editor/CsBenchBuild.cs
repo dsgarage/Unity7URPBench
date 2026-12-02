@@ -51,6 +51,12 @@ namespace Dsgarage.CsBench.Editor
             cam.backgroundColor = new Color32(0x10, 0x14, 0x18, 0xFF);
             cam.cullingMask = 0;
             EditorSceneManager.SaveScene(scene, ScenePath);
+
+            // 7000 だけ URP を割り当てる(Modern の Editor アセンブリがあるときだけ。6000.3 では何もしない)
+            var urpType = Type.GetType("Dsgarage.CsBench.Modern.Editor.CsUrpSetup, Dsgarage.CsBench.Modern.Editor");
+            var urpEnsure = urpType != null ? urpType.GetMethod("Ensure") : null;
+            if (urpEnsure != null) urpEnsure.Invoke(null, null);
+            Debug.Log("[CsBuild] urp=" + (urpEnsure != null ? "applied" : "absent"));
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
             // PlayerSettings
