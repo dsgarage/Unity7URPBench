@@ -97,7 +97,8 @@ def main(argv):
     list_file = os.path.join(tmp, "list.txt")
     with open(list_file, "w", encoding="utf-8", newline="") as f:
         for s in segs:
-            f.write("file '" + s.replace("\\", "/") + "'\n")
+            # concat はリストのファイルの場所を基準に相対パスを解くので、絶対パスで書く
+            f.write("file '" + os.path.abspath(s).replace("\\", "/") + "'\n")
     subprocess.run(build_concat_cmd(a.ffmpeg, list_file, os.path.join(a.run_dir, "compare_2x2_present.mp4")), check=True)
     print(f"[video] {len(segs)} segments")
     return 0
