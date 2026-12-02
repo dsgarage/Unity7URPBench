@@ -46,7 +46,8 @@ foreach ($e in $entries) {
 
     Stop-CsBuildLeftovers -Since $t0 -EditorExe $e.Editor
 
-    $built = (Test-Path $exe) -and ((Get-Item $exe).LastWriteTime -ge $t0)
+    # 差分ビルドでは exe 自体が書き換わらないことがあるので、ビルド先のどれかのファイルが更新されたかで見る
+    $built = (Test-Path $exe) -and [bool](Get-ChildItem (Split-Path $exe -Parent) -Recurse -File | Where-Object { $_.LastWriteTime -ge $t0 } | Select-Object -First 1)
     if ($code -eq 0 -and $built) {
         Write-Host "[CsBuild] label=$($e.Label) result=OK exit=$code sec=$sec"
     } else {
