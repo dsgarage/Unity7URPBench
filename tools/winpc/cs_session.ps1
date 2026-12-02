@@ -61,7 +61,7 @@ foreach ($it in $plan) {
         if ($it.sizes) { $argl += @('-cs-sizes', "$($it.sizes)") }
         # 撮影の走行では、u6000_3-mono 以外に mono の 1 周目の従来の書き方を参照の線として渡す
         if ($it.mode -eq 'capture' -and $it.label -ne 'u6000_3-mono') {
-            $ref = Join-Path $runDir 'raw怀_3-mono\measure_r1\cells.csv'
+            $ref = Join-Path $runDir 'raw\u6000_3-mono\measure_r1\cells.csv'
             if (Test-Path $ref) { $argl += @('-cs-ref', $ref) }
         }
         $pp = Start-Process -FilePath $exe -ArgumentList $argl -PassThru
