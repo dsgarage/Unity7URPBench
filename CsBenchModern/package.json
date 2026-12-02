@@ -1,0 +1,1 @@
+{"name":"com.dsgarage.csbench.modern","version":"0.1.0","displayName":"CsBench Modern","description":"C# 13-14 / .NET 9-10 variants for CsBench (Unity 7000.0 only)","unity":"7000.0","dependencies":{"com.dsgarage.csbench":"0.1.0"}}
