@@ -74,6 +74,7 @@ foreach ($it in $plan) {
             '-wv-warm', "$($it.warm)", '-wv-sec', "$($it.sec)",
             '-wv-vsync', "$($it.vsync)", '-wv-shot', "$($it.shot)"
         )
+        if ($null -ne $it.resident_mb) { $argl += @('-wv-resident-mb', "$($it.resident_mb)") }
         $pp = Start-Process -FilePath $exe -ArgumentList $argl -PassThru
         $null = $pp.Handle
 

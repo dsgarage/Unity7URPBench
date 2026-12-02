@@ -7,7 +7,9 @@ param(
     [string]$Only = '',
     [switch]$Resume,
     [int]$Rounds = 3,
-    [int]$Vsync = 1
+    [int]$Vsync = 1,
+    [int]$ResidentMb = 0,
+    [switch]$NoCapture
 )
 
 . "$PSScriptRoot\wave_common.ps1"
@@ -45,17 +47,17 @@ if ($Resume) {
                 $items += [pscustomobject]@{
                     label = $label; variant = $v; mode = 'measure'; run = ($r + 1)
                     shot = $(if ($r -eq 0) { 1 } else { 0 })
-                    warm = $warm; sec = $sec; vsync = $Vsync; timeout_min = $timeoutMin
+                    warm = $warm; sec = $sec; vsync = $Vsync; resident_mb = $ResidentMb; timeout_min = $timeoutMin
                 }
             }
         }
     }
-    foreach ($l in $labels) {
+    foreach ($l in $(if ($NoCapture) { @() } else { $labels })) {
         foreach ($v in $WaveVariants) {
             $items += [pscustomobject]@{
                 label = $l; variant = $v; mode = 'capture'; run = 1
                 shot = 0
-                warm = $warm; sec = $sec; vsync = $Vsync; timeout_min = $timeoutMin
+                warm = $warm; sec = $sec; vsync = $Vsync; resident_mb = $ResidentMb; timeout_min = $timeoutMin
             }
         }
     }
@@ -70,7 +72,7 @@ if ($Resume) {
     foreach ($l in $labels) { $exeTimes[$l] = (Get-Item (Get-WaveExePath -Label $l)).LastWriteTime.ToString('s') }
     $head = (git -C $Root rev-parse HEAD)
     $envInfo = [ordered]@{
-        run_id = $RunId; quick = [bool]$Quick; capture_mode = $WaveCaptureMode; capture_fps = $WaveCaptureFps; git_head = "$head"
+        run_id = $RunId; quick = [bool]$Quick; resident_mb = $ResidentMb; no_capture = [bool]$NoCapture; capture_mode = $WaveCaptureMode; capture_fps = $WaveCaptureFps; git_head = "$head"
         cpu = $cpu.Name; gpu = $gpu.Name; gpu_driver = $gpu.DriverVersion
         resolution = "$($gpu.CurrentHorizontalResolution)x$($gpu.CurrentVerticalResolution)@$($gpu.CurrentRefreshRate)"
         os = "$($os.Caption) $($os.Version)"

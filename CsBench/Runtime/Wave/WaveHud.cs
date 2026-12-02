@@ -27,6 +27,7 @@ namespace Dsgarage.CsBench
         Font _font;
         RectTransform _safe;
         Text _sub;
+        Text _resident, _vsyncText;
         Text _phase, _remain, _remainUnit;
         Text _fpsV, _frameV, _scriptV, _getV, _calcV, _setV, _allocV, _allocU, _gcV, _gcTotalV;
         Image _lamp;
@@ -80,6 +81,12 @@ namespace Dsgarage.CsBench
             _remainUnit = NewText(_safe, "RemainUnit", 26, TextAnchor.UpperLeft, new Color32(0xB8, 0xC0, 0xC8, 0xFF));
             SetTopLeft(_remainUnit.rectTransform, 1810, 72, 70, 40);
             _remainUnit.text = "秒";
+
+            // 常駐データと垂直同期の行 (44,108)。文字列は SetInfoLine で起動時に 1 回だけ作る
+            _resident = NewText(_safe, "Resident", 24, TextAnchor.UpperLeft, new Color32(0xB8, 0xC0, 0xC8, 0xFF));
+            SetTopLeft(_resident.rectTransform, 44, 106, 1100, 32);
+            _vsyncText = NewText(_safe, "Vsync", 24, TextAnchor.UpperLeft, new Color32(0xB8, 0xC0, 0xC8, 0xFF));
+            SetTopLeft(_vsyncText.rectTransform, 1220, 106, 600, 32);
 
             // 書き方の札 (60,140, 720x56)
             var badge = NewImage(_safe, "VariantBadge", variantId == "improved9" ? ColImproved9 : ColLegacy);
@@ -279,6 +286,16 @@ namespace Dsgarage.CsBench
 
         /// <summary>見出しの 2 行目(ラベル・バージョン・ランタイム・割り当ての測り方)。起動時に 1 回。</summary>
         public void SetSubLine(string text) { _sub.text = text; }
+
+        /// <summary>常駐データと垂直同期の表示。起動時に 1 回だけ呼ぶ(RUN 中は呼ばない)。</summary>
+        public void SetInfoLine(int residentMb, long residentObjects, int vsync)
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            _resident.text = residentMb > 0
+                ? "常駐データ: " + residentMb.ToString(inv) + " MB(オブジェクト " + residentObjects.ToString("N0", inv) + " 個)"
+                : "常駐データ: なし";
+            _vsyncText.text = vsync == 0 ? "垂直同期: なし" : "";
+        }
 
         public void PushFrame(float frameMs, float scriptMs, bool gc)
         {

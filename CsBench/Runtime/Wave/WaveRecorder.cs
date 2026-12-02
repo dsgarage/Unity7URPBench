@@ -142,6 +142,9 @@ namespace Dsgarage.CsBench
         public long probe_alloc_improved9;
         public double probe_sum_y_legacy;
         public double probe_sum_y_improved9;
+        public int resident_mb;
+        public long resident_objects;
+        public long resident_bytes_measured;
         public int frames_recorded;
         public int frames_overflow;
 

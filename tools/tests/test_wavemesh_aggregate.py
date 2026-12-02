@@ -126,6 +126,11 @@ class MainTest(unittest.TestCase):
             self.assertEqual(len(runs), 12)  # capture は入らない
             agg = ag.read_aggregate(os.path.join(d, "wave_aggregate.csv"))
             self.assertEqual(len(agg), 4)
+            self.assertIn("resident_mb", runs[0])
+            self.assertIn("vsync", runs[0])
+            self.assertEqual(runs[0]["vsync"], "1")
+            self.assertIn("resident_mb", agg[0])
+            self.assertIn("vsync", agg[0])
             r = next(x for x in agg if x["label"] == "u6000_3-mono" and x["variant"] == "legacy")
             self.assertEqual(r["runs"], 3)
             self.assertAlmostEqual(r["frame_ms_mean_median"], 20.0)

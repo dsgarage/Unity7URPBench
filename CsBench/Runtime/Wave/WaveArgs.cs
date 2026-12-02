@@ -19,6 +19,7 @@ namespace Dsgarage.CsBench
         public int Vsync = 1;
         public int Grid = 300;
         public bool Shot = true;
+        public int ResidentMb = 0;           // 常駐データ(MB)。0 なら作らない
 
         public static WaveArgs Parse(string[] argv)
         {
@@ -44,6 +45,7 @@ namespace Dsgarage.CsBench
                     case "-wv-sec": { double x; if (double.TryParse(v, NumberStyles.Float, inv, out x)) a.RunSec = x; i++; break; }
                     case "-wv-vsync": { int x; if (int.TryParse(v, NumberStyles.Integer, inv, out x)) a.Vsync = x; i++; break; }
                     case "-wv-grid": { int x; if (int.TryParse(v, NumberStyles.Integer, inv, out x) && x >= 2) a.Grid = x; i++; break; }
+                    case "-wv-resident-mb": { int x; if (int.TryParse(v, NumberStyles.Integer, inv, out x) && x >= 0) a.ResidentMb = x; i++; break; }
                     case "-wv-shot": a.Shot = v != "0"; i++; break;
                 }
             }

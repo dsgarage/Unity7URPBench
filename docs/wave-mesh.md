@@ -110,6 +110,14 @@ Update の先頭で時刻を取り、**前回の Update 先頭から今回の Up
 
 既定は垂直同期あり(`-wv-vsync 1`。60fps に抑えられる)です。この設定では、Mono と CoreCLR の C# の速さの差は FPS に出ず、`script_ms` の数値だけに出ます。FPS でも差を見せたいときは、`wave_run.ps1 -Vsync 0` で垂直同期を切った run を別に作ります(`-RunId <id>-novsync -Vsync 0 -Rounds 1`)。垂直同期の値は `meta.json` の `vsync` で区別できるので、集計の側では変更は要りません。
 
+## 常駐データ
+
+何のためか: 従来の書き方は毎フレーム約 1MB を割り当てますが、デモのヒープはほぼ空なので、GC 1 回が軽く、カクつきが見えにくくなります。実際のゲームのように、生きたオブジェクトを数百 MB 常駐させて、GC 1 回の重さを現実に近づけるためのオプションです。
+
+作り方: `-wv-resident-mb <MB>`(既定 0 = 作らない)。BOOT で、記録用の配列を確保する前に `WaveResident.Build` が `ResidentNode`(参照 2 個、Vector3、float、int、`int[4]`)を作ります。1 ノードは `ResidentNode` と `int[4]` の 2 オブジェクトで、目安 100 B として `MB × 1024 × 1024 / 100` 個を、長さ 1,000 の連結リスト(`Next`)に分けて保持します。各ノードの `Child` は同じリスト内の 7 個先を指し、GC が参照をたどる量を増やします。値は決まった式で入れ、乱数は使いません。作成の前後に GC を回し、`GC.GetTotalMemory(true)` の差を実測値として meta.json の `resident_bytes_measured` に、オブジェクト数を `resident_objects` に残します。
+
+注意: 数百 MB という大きさと 100 B/ノードは仮定です。実際のゲームのヒープを測った値ではありません。画面の見出しに「常駐データ: <MB> MB(オブジェクト <n> 個)」を出します(0 のときは「常駐データ: なし」)。`wave_run.ps1 -ResidentMb <MB>` で全項目に渡せ、`-NoCapture` で撮影の走行を省けます。集計では `wave_runs.csv` と `wave_aggregate.csv` に `resident_mb` と `vsync` の列が付きます。
+
 ## 仮説と実測の区別
 
 - 90,000 頂点の `Vector3[]`(約 1,080,000 B)は、CoreCLR では 85,000 B を超えるので LOH に置かれ、第 2 世代の GC を誘う**可能性があります**。まだ測っていません。そのため `gc2_delta` も記録します

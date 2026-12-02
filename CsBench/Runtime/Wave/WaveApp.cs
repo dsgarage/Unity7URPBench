@@ -106,6 +106,7 @@ namespace Dsgarage.CsBench
             if (Target != null) Target.sharedMesh = _mesh;
 
             Directory.CreateDirectory(_args.Out);
+            WaveResident.Build(_args.ResidentMb);
             _rec = new WaveRecorder();
             _events = new WaveEvents(_args.Out);
             _meta = BuildMeta();
@@ -119,6 +120,7 @@ namespace Dsgarage.CsBench
             _hud.Build(font, _variant.Id, _variant.TitleJa, _meta.getter_new_array, _meta.getter_alloc_bytes);
             _hud.SetSubLine(_label + " | Unity " + Application.unityVersion + " | " + _runtimeText
                             + " | 割り当ての測り方: " + CsMeasure.AllocMethod);
+            _hud.SetInfoLine(_args.ResidentMb, WaveResident.Objects, _args.Vsync);
             _hud.SetHeader(PhBoot, 3);
 
             WaveMetaJson.Write(_args.Out, _meta);
@@ -230,6 +232,9 @@ namespace Dsgarage.CsBench
                 grid = _args.Grid,
                 vertex_count = _grid.VertexCount,
                 vsync = _args.Vsync,
+                resident_mb = _args.ResidentMb,
+                resident_objects = WaveResident.Objects,
+                resident_bytes_measured = WaveResident.BytesMeasured,
                 warm_sec = _args.WarmSec,
                 run_sec = _args.RunSec,
                 render_pipeline = (QualitySettings.renderPipeline != null || GraphicsSettings.defaultRenderPipeline != null) ? "URP" : "builtin",

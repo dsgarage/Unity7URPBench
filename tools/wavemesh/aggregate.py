@@ -26,9 +26,9 @@ RUN_METRICS = [
     "alloc_script_median", "alloc_valid_ratio",
 ]
 
-RUN_COLUMNS = ["label", "variant", "run_index", "refresh_hz"] + RUN_METRICS
+RUN_COLUMNS = ["label", "variant", "run_index", "refresh_hz", "resident_mb", "vsync"] + RUN_METRICS
 _STATS = ["median", "min", "max"]
-AGG_COLUMNS = ["label", "variant", "runs"] + [f"{m}_{s}" for m in RUN_METRICS for s in _STATS]
+AGG_COLUMNS = ["label", "variant", "runs", "resident_mb", "vsync"] + [f"{m}_{s}" for m in RUN_METRICS for s in _STATS]
 
 
 def _mean(values):
@@ -91,7 +91,8 @@ def aggregate(run_rows):
         groups.setdefault((r["label"], r["variant"]), []).append(r)
     out = []
     for (label, variant), rs in sorted(groups.items()):
-        row = {"label": label, "variant": variant, "runs": len({r["run_index"] for r in rs})}
+        row = {"label": label, "variant": variant, "runs": len({r["run_index"] for r in rs}),
+               "resident_mb": rs[0].get("resident_mb"), "vsync": rs[0].get("vsync")}
         for m in RUN_METRICS:
             vals = [r[m] for r in rs if r.get(m) is not None]
             if vals:
@@ -226,7 +227,8 @@ def main(argv):
         m = run_metrics(fr.read_frames(path), hz)
         if m is None:
             continue
-        row = {"label": label, "variant": variant, "run_index": k, "refresh_hz": hz}
+        row = {"label": label, "variant": variant, "run_index": k, "refresh_hz": hz,
+               "resident_mb": (meta or {}).get("resident_mb", 0), "vsync": (meta or {}).get("vsync", 1)}
         row.update(m)
         run_rows.append(row)
 
