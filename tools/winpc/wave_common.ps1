@@ -18,7 +18,8 @@ $WaveBuilds = @(
     [pscustomobject]@{ Label = 'u7000_0-coreclr';      Editor = $Editor7000; Project = 'Projects\CsU7000_0'; Backend = 'CoreCLR'; GcIncremental = '' },
     [pscustomobject]@{ Label = 'u7000_0-il2cpp';       Editor = $Editor7000; Project = 'Projects\CsU7000_0'; Backend = 'IL2CPP';  GcIncremental = '' },
     [pscustomobject]@{ Label = 'u6000_3-mono-noinc';   Editor = $Editor6000; Project = 'Projects\CsU6000_3'; Backend = 'Mono';    GcIncremental = '0' },
-    [pscustomobject]@{ Label = 'u6000_3-il2cpp-noinc'; Editor = $Editor6000; Project = 'Projects\CsU6000_3'; Backend = 'IL2CPP';  GcIncremental = '0' }
+    [pscustomobject]@{ Label = 'u6000_3-il2cpp-noinc'; Editor = $Editor6000; Project = 'Projects\CsU6000_3'; Backend = 'IL2CPP';  GcIncremental = '0' },
+    [pscustomobject]@{ Label = 'u7000_0-il2cpp-noinc'; Editor = $Editor7000; Project = 'Projects\CsU7000_0'; Backend = 'IL2CPP';  GcIncremental = '0' }
 )
 
 # 既定の計画に入れる label(インクリメンタル GC を切った構成は入れない)

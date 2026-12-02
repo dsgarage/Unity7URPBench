@@ -104,6 +104,45 @@ class RunMetricsTest(unittest.TestCase):
         self.assertEqual(m2["alloc_valid_ratio"], 0.0)
 
 
+class PacingTest(unittest.TestCase):
+    def test_steady_is_valid(self):
+        rows = [frame(i, fms=1000.0 / 60) for i in range(100)]
+        m = ag.run_metrics(rows, 60, 1)
+        self.assertEqual(m["pacing_invalid"], 0)
+        self.assertAlmostEqual(m["nonhitch_mean_ms"], 1000.0 / 60)
+        self.assertEqual(m["int_ms_ratio"], 0.0)
+
+    def test_alternating_15_16_is_invalid(self):
+        rows = [frame(i, fms=15.0 if i % 2 == 0 else 16.0) for i in range(100)]
+        m = ag.run_metrics(rows, 60, 1)
+        self.assertEqual(m["int_ms_ratio"], 1.0)
+        self.assertEqual(m["pacing_invalid"], 1)
+
+    def test_vsync0_is_never_invalid(self):
+        rows = [frame(i, fms=15.0 if i % 2 == 0 else 16.0) for i in range(100)]
+        self.assertEqual(ag.run_metrics(rows, 60, 0)["pacing_invalid"], 0)
+
+    def test_mean_off_is_invalid(self):
+        rows = [frame(i, fms=17.5) for i in range(100)]
+        self.assertEqual(ag.run_metrics(rows, 60, 1)["pacing_invalid"], 1)
+
+    def test_main_excludes_invalid_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            good = [frame(i, fms=1000.0 / 60) for i in range(50)]
+            bad = [frame(i, fms=15.0 if i % 2 == 0 else 16.0) for i in range(50)]
+            make_run(d, "u6000_3-mono", "legacy", "measure", 1, good, meta())
+            make_run(d, "u6000_3-mono", "legacy", "measure", 2, bad, meta())
+            ag.main([d])
+            agg = ag.read_aggregate(os.path.join(d, "wave_aggregate.csv"))
+            self.assertEqual(agg[0]["runs"], 1)
+            self.assertEqual(agg[0]["runs_invalid"], 1)
+            self.assertAlmostEqual(agg[0]["frame_ms_mean_median"], 1000.0 / 60)
+            with open(os.path.join(d, "checks.txt"), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn("pacing_invalid u6000_3-mono/legacy/r2: NG", text)
+            self.assertIn("pacing_invalid_total=1", text)
+
+
 class MainTest(unittest.TestCase):
     def build(self, d, probe_b=1.5):
         for label in ("u6000_3-mono", "u7000_0-coreclr"):
@@ -112,7 +151,7 @@ class MainTest(unittest.TestCase):
                     rows = [frame(i, "warm") for i in range(3)] + \
                            [frame(i, fms=10.0 * k, gc0=1 if i == 0 else 0) for i in range(10)]
                     make_run(d, label, variant, "measure", k, rows,
-                             meta(probe_sum_y_improved9=probe_b))
+                             meta(probe_sum_y_improved9=probe_b, vsync=0))
                 make_run(d, label, variant, "capture", 1, [frame(0)], meta())
 
     def test_main_writes_three_files(self):
@@ -128,7 +167,9 @@ class MainTest(unittest.TestCase):
             self.assertEqual(len(agg), 4)
             self.assertIn("resident_mb", runs[0])
             self.assertIn("vsync", runs[0])
-            self.assertEqual(runs[0]["vsync"], "1")
+            self.assertEqual(runs[0]["vsync"], "0")
+            self.assertIn("pacing_invalid", runs[0])
+            self.assertIn("runs_invalid", agg[0])
             self.assertIn("resident_mb", agg[0])
             self.assertIn("vsync", agg[0])
             r = next(x for x in agg if x["label"] == "u6000_3-mono" and x["variant"] == "legacy")

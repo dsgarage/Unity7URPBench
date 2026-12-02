@@ -15,6 +15,7 @@ public static class WaveWin {
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+    [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);
 }
 '@
 [void][WaveWin]::SetProcessDPIAware()
@@ -39,9 +40,13 @@ function Stop-Capture($ff) {
     if (-not $ff.WaitForExit(10000)) { try { $ff.Kill() } catch { } }
 }
 
-Add-WaveProgress "session start items=$($plan.Count) capture_mode=$WaveCaptureMode capture_fps=$WaveCaptureFps"
+# 画面とシステムを眠らせない(無操作での消灯で表示の同期が外れるのを防ぐ)。終わりに ES_CONTINUOUS だけに戻す
+# ES_CONTINUOUS=0x80000000、ES_SYSTEM_REQUIRED=1、ES_DISPLAY_REQUIRED=2
+[void][WaveWin]::SetThreadExecutionState([uint32]2147483651)
+Add-WaveProgress "session start items=$($plan.Count) capture_mode=$WaveCaptureMode capture_fps=$WaveCaptureFps keep_display=1"
 
 $executed = 0
+try {
 foreach ($it in $plan) {
     $tag = "$($it.label) $($it.variant) $($it.mode) r$($it.run)"
     $dir = Join-Path $runDir "raw\$($it.label)\$($it.variant)\$($it.mode)_r$($it.run)"
@@ -159,6 +164,10 @@ foreach ($it in $plan) {
     $executed++
     Start-Sleep -Seconds 15
     if ($executed % 8 -eq 0) { Start-Sleep -Seconds 60 }
+}
+
+} finally {
+    [void][WaveWin]::SetThreadExecutionState([uint32]2147483648)
 }
 
 # 8. 完了の印

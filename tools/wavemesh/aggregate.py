@@ -24,11 +24,17 @@ RUN_METRICS = [
     "hitch_frames", "hitch_with_gc",
     "gc_frame_ms_mean", "nogc_frame_ms_mean",
     "alloc_script_median", "alloc_valid_ratio",
+    "nonhitch_mean_ms", "int_ms_ratio",
 ]
 
-RUN_COLUMNS = ["label", "variant", "run_index", "refresh_hz", "resident_mb", "vsync"] + RUN_METRICS
+# 表示の同期が外れた走行の判定(vsync 1 のときだけ)。しきい値は設計の取り決め
+PACING_MEAN_TOL_MS = 0.3
+PACING_INT_RATIO_MAX = 0.3
+INT_MS_TOL = 0.05
+
+RUN_COLUMNS = ["label", "variant", "run_index", "refresh_hz", "resident_mb", "vsync"] + RUN_METRICS + ["pacing_invalid"]
 _STATS = ["median", "min", "max"]
-AGG_COLUMNS = ["label", "variant", "runs", "resident_mb", "vsync"] + [f"{m}_{s}" for m in RUN_METRICS for s in _STATS]
+AGG_COLUMNS = ["label", "variant", "runs", "runs_invalid", "resident_mb", "vsync"] + [f"{m}_{s}" for m in RUN_METRICS for s in _STATS]
 
 
 def _mean(values):
@@ -36,7 +42,7 @@ def _mean(values):
     return sum(vs) / len(vs) if vs else None
 
 
-def run_metrics(frames, refresh_hz):
+def run_metrics(frames, refresh_hz, vsync=1):
     """1 走行分のフレームの行(型付き)から指標の辞書を返す。純関数。
 
     phase == run の行だけを使う。無ければ None。
@@ -81,18 +87,33 @@ def run_metrics(frames, refresh_hz):
               if r.get("alloc_script_est") is not None and r["alloc_script_est"] >= 0]
     m["alloc_script_median"] = statistics.median(allocs) if allocs else None
     m["alloc_valid_ratio"] = len(allocs) / n
+    nonhitch = [f for f in fms if f <= threshold]
+    m["nonhitch_mean_ms"] = sum(nonhitch) / len(nonhitch) if nonhitch else None
+    m["int_ms_ratio"] = sum(1 for f in fms if abs(f - round(f)) <= INT_MS_TOL) / n
+    invalid = 0
+    if vsync:
+        period = 1000.0 / refresh_hz
+        if (m["nonhitch_mean_ms"] is not None and abs(m["nonhitch_mean_ms"] - period) > PACING_MEAN_TOL_MS) \
+                or m["int_ms_ratio"] > PACING_INT_RATIO_MAX:
+            invalid = 1
+    m["pacing_invalid"] = invalid
     return m
 
 
 def aggregate(run_rows):
-    """wave_runs の行を (label, variant) でまとめる。各指標の周ごとの median / min / max と runs。"""
+    """wave_runs の行を (label, variant) でまとめる。各指標の周ごとの median / min / max と runs。
+
+    pacing_invalid=1 の走行は集計に入れず、除外した数を runs_invalid に出す。
+    """
     groups = {}
     for r in run_rows:
         groups.setdefault((r["label"], r["variant"]), []).append(r)
     out = []
-    for (label, variant), rs in sorted(groups.items()):
+    for (label, variant), all_rs in sorted(groups.items()):
+        rs = [r for r in all_rs if not r.get("pacing_invalid")]
         row = {"label": label, "variant": variant, "runs": len({r["run_index"] for r in rs}),
-               "resident_mb": rs[0].get("resident_mb"), "vsync": rs[0].get("vsync")}
+               "runs_invalid": len(all_rs) - len(rs),
+               "resident_mb": all_rs[0].get("resident_mb"), "vsync": all_rs[0].get("vsync")}
         for m in RUN_METRICS:
             vals = [r[m] for r in rs if r.get(m) is not None]
             if vals:
@@ -116,7 +137,7 @@ def read_aggregate(path):
             for k, v in r.items():
                 if k in ("label", "variant"):
                     out[k] = v
-                elif k == "runs":
+                elif k in ("runs", "runs_invalid"):
                     out[k] = int(v)
                 else:
                     out[k] = float(v) if v not in (None, "") else None
@@ -143,7 +164,7 @@ def _planned_items(run_dir):
     return out
 
 
-def build_checks(run_dir, metas):
+def build_checks(run_dir, metas, run_rows=()):
     """checks.txt の行を作る。metas は [(label, variant, mode, k, meta辞書)]。"""
     lines = []
     by_label = {}
@@ -192,6 +213,12 @@ def build_checks(run_dir, metas):
         methods = sorted({str(m.get("alloc_method")) for _, _, _, m in by_label[label]})
         lines.append(f"alloc_method {label}: {','.join(methods)}")
 
+    invalid_runs = [r for r in run_rows if r.get("pacing_invalid")]
+    for r in sorted(invalid_runs, key=lambda x: (x["label"], x["variant"], x["run_index"])):
+        lines.append(f"pacing_invalid {r['label']}/{r['variant']}/r{r['run_index']}: NG")
+    lines.append(f"pacing_invalid_total={len(invalid_runs)}")
+    ng += len(invalid_runs)
+
     done = {(l, v, mo, k) for l, v, mo, k, p in fr.run_dirs(run_dir)
             if os.path.isfile(os.path.join(p, "done.flag"))}
     missing = [it for it in _planned_items(run_dir) if it not in done]
@@ -224,18 +251,19 @@ def main(argv):
         hz = float((meta or {}).get("refresh_hz") or DEFAULT_REFRESH_HZ)
         if hz <= 0:
             hz = DEFAULT_REFRESH_HZ
-        m = run_metrics(fr.read_frames(path), hz)
+        vsync = (meta or {}).get("vsync", 1)
+        m = run_metrics(fr.read_frames(path), hz, vsync)
         if m is None:
             continue
         row = {"label": label, "variant": variant, "run_index": k, "refresh_hz": hz,
-               "resident_mb": (meta or {}).get("resident_mb", 0), "vsync": (meta or {}).get("vsync", 1)}
+               "resident_mb": (meta or {}).get("resident_mb", 0), "vsync": vsync}
         row.update(m)
         run_rows.append(row)
 
     write_csv(os.path.join(run_dir, "wave_runs.csv"), RUN_COLUMNS, run_rows)
     agg = aggregate(run_rows)
     write_csv(os.path.join(run_dir, "wave_aggregate.csv"), AGG_COLUMNS, agg)
-    lines = build_checks(run_dir, metas)
+    lines = build_checks(run_dir, metas, run_rows)
     with open(os.path.join(run_dir, "checks.txt"), "w", encoding="utf-8", newline="") as f:
         f.write("\n".join(lines) + "\n")
     print(f"[aggregate] runs={len(run_rows)} groups={len(agg)} metas={len(metas)}")
