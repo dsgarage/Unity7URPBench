@@ -32,7 +32,7 @@ foreach ($e in $entries) {
         '-executeMethod', $CsBuildMethod,
         '-csLabel', $e.Label,
         '-csBackend', $e.Backend,
-        '-csOut', $exe,
+        '-csOut', (Split-Path $exe -Parent),
         '-logFile', $log
     )
 

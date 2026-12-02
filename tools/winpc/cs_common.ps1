@@ -42,7 +42,7 @@ function Get-CsExePath {
 function Stop-CsSessionZeroLicensing {
     Get-Process -Name 'Unity.Licensing.Client' -ErrorAction SilentlyContinue |
         Where-Object { $_.SessionId -eq 0 } |
-        ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch { } }
+        ForEach-Object { try { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } catch { } }
 }
 
 # ビルドの後片付け: ビルド開始より後に起動した Session 0 の dotnet / VBCSCompiler のうち、
@@ -54,6 +54,6 @@ function Stop-CsBuildLeftovers {
         try {
             $_.SessionId -eq 0 -and $_.StartTime -gt $Since -and $_.Path -and $_.Path.StartsWith($dataDir, [StringComparison]::OrdinalIgnoreCase)
         } catch { $false }
-    } | ForEach-Object { try { Stop-Process -Id $_.Id -Force } catch { } }
+    } | ForEach-Object { try { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } catch { } }
     Stop-CsSessionZeroLicensing
 }
