@@ -13,6 +13,7 @@ public static class CsWin {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
 }
 '@
 [void][CsWin]::SetProcessDPIAware()
@@ -78,7 +79,13 @@ foreach ($it in $plan) {
                 if ($pp.MainWindowHandle -ne [IntPtr]::Zero) { $h = $pp.MainWindowHandle; break }
                 Start-Sleep -Milliseconds 500
             }
-            if ($h -ne [IntPtr]::Zero) { [void][CsWin]::SetForegroundWindow($h) } else { $note += ' no-window' }
+            if ($h -ne [IntPtr]::Zero) {
+                # タスクスケジューラ経由の裏のプロセスは前面ロックで SetForegroundWindow が効かないので、最前面固定(TOPMOST)にする
+                # HWND_TOPMOST=-1、SWP_NOSIZE(1)|SWP_NOMOVE(2)|SWP_SHOWWINDOW(0x40)
+                [void][CsWin]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x43)
+                [void][CsWin]::SetForegroundWindow($h)
+                Start-Sleep -Seconds 1
+            } else { $note += ' no-window' }
             $startMs = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
             [IO.File]::WriteAllText((Join-Path $dir 'capture_start.txt'), "$startMs")
 

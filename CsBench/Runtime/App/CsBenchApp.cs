@@ -112,9 +112,13 @@ namespace Dsgarage.CsBench
                 if (args.Screenshots)
                 {
                     yield return new WaitForSecondsRealtime(1f);
-                    ScreenCapture.CaptureScreenshot(Path.Combine(shotsDir, sc.Id + ".png"));
-                    yield return null;
-                    yield return null;
+                    yield return new WaitForEndOfFrame();
+                    var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                    if (tex != null)
+                    {
+                        File.WriteAllBytes(Path.Combine(shotsDir, sc.Id + ".png"), tex.EncodeToPNG());
+                        Destroy(tex);
+                    }
                     yield return null;
                 }
                 float remain = (float)args.PresentSec - (Time.realtimeSinceStartup - start);
