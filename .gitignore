@@ -154,3 +154,10 @@ __pycache__/
 /results-cs/*/plan.json
 /results-cs/*/progress.log
 /results-cs/*/ALL_DONE
+# 波打つ Mesh(#5): 大きい物は exia に置く
+/results-wave/*/raw/
+/results-wave/*/*.mp4
+/results-wave/*/*.gif
+/results-wave/*/plan.json
+/results-wave/*/progress.log
+/results-wave/*/ALL_DONE

@@ -34,3 +34,24 @@ Unity 6000.3(Mono / IL2CPP)と Unity 7000.0 アルファ(CoreCLR / IL2CPP)で、
 5. 進み具合: `...cs_status.ps1 -RunId <id>'`(`ALL_DONE=True` になるまで繰り返す)
 6. 後処理: `...cs_post.ps1 -RunId <id>'`
 7. 取り込み: 小さい物(`cells_all.csv`、`aggregate.csv`、`diffstart*.csv`、`checks.txt`、`env.json`、`charts`、`sheets`)を `scp` で `results-cs/<id>/` に取り、大きい物(`raw/`、MP4)は exia の `/Volumes/Disk4TB/Unity7URPBench/cs-<id>/` に置く
+
+## 波打つ Mesh(#5)
+
+9 万頂点の Mesh を C# で毎フレーム波打たせ、従来の書き方と C# 9 の改善、および Mono / IL2CPP / CoreCLR の違いを、フレーム時間のグラフと GC のランプで見せるデモです。仕様と読み方は [docs/wave-mesh.md](docs/wave-mesh.md) にあります。
+
+- `CsBench/Runtime/Wave/`、`CsBench/Editor/WaveBuild.cs`: C# 側(#2 の `CsBench` に足したもの。#2 のファイルは変えていません)
+- `tools/winpc/wave_*.ps1`: winpc での同期・ビルド・実行・後処理(作業コピーは #2 と同じ `C:\Users\dsgar\U7C`)
+- `results-wave/<runid>/`: 結果(小さい物だけ。大きい物は exia の `/Volumes/Disk4TB/Unity7URPBench/wave-<runid>/`)
+
+手順(`...` は `ssh winpc 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\dsgar\U7C\tools\winpc\` の略):
+
+1. 変更を push する
+2. 同期: `...cs_sync.ps1 -Ref <branch>'`
+3. ビルド: `...wave_build.ps1 -Label all'`(1 本だけなら `-Label u7000_0-coreclr` など。インクリメンタル GC を切った `u6000_3-mono-noinc` / `u6000_3-il2cpp-noinc` は個別指定だけ)
+4. 走行: `...wave_run.ps1 -RunId <id>'`(確認だけなら `-Quick`、構成を絞るなら `-Only u6000_3-mono`、垂直同期を切るなら `-Vsync 0`)
+5. 進み具合: `...wave_status.ps1 -RunId <id>'`(`ALL_DONE=True` になるまで繰り返す)
+6. 後処理: `...wave_post.ps1 -RunId <id>'`
+7. 取り込み: 小さい物を `scp` で `results-wave/<id>/` に取り、大きい物(`raw/`、MP4、GIF)は exia に置く
+
+- 走行が途中で止まったときは `...wave_run.ps1 -RunId <id> -Resume'`。終わった項目は飛ばし、途中の項目は `_incomplete_` に退避してやり直します。winpc を再起動したあとは、ユーザーがログインしてから実行します
+- 計測中は winpc にログインしたまま、ロックしない・画面をスリープさせない・ほかの窓を前に出さない
