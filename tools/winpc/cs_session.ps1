@@ -19,7 +19,9 @@ public static class CsWin {
 
 $runDir = Join-Path $Root "results-cs\$RunId"
 $progress = Join-Path $runDir 'progress.log'
-$plan = @(Get-Content (Join-Path $runDir 'plan.json') -Raw | ConvertFrom-Json)
+# PowerShell 5.1 の ConvertFrom-Json は配列を 1 つの塊で返すので、変数に受けてから展開する
+$planRaw = Get-Content (Join-Path $runDir 'plan.json') -Raw | ConvertFrom-Json
+$plan = @($planRaw | ForEach-Object { $_ })
 
 function Add-CsProgress([string]$text) {
     $utc = [DateTime]::UtcNow.ToString('s')
