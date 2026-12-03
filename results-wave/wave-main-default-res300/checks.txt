@@ -1,0 +1,21 @@
+getter_new_array u6000_3-il2cpp: OK value=true
+getter_new_array u6000_3-mono: OK value=true
+getter_new_array u7000_0-coreclr: OK value=true
+getter_new_array u7000_0-il2cpp: OK value=true
+probe_sum_y u6000_3-il2cpp: OK
+probe_sum_y u6000_3-mono: OK
+probe_sum_y u7000_0-coreclr: OK
+probe_sum_y u7000_0-il2cpp: OK
+frames_overflow u6000_3-il2cpp: OK
+frames_overflow u6000_3-mono: OK
+frames_overflow u7000_0-coreclr: OK
+frames_overflow u7000_0-il2cpp: OK
+alloc_method u6000_3-il2cpp: heapdelta
+alloc_method u6000_3-mono: heapdelta
+alloc_method u7000_0-coreclr: thread
+alloc_method u7000_0-il2cpp: heapdelta
+pacing_invalid u6000_3-mono/improved9/r1: NG
+pacing_invalid u7000_0-coreclr/improved9/r2: NG
+pacing_invalid_total=2
+missing_done_flag: OK
+ng_total=2
