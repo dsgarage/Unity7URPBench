@@ -140,3 +140,17 @@ crashlytics-build.properties
 # OS / エディタ
 .DS_Store
 .claude/
+
+# Unity7URPBench: 版ごとのプロジェクトは manifest.json だけを管理する
+/Projects/*/*
+!/Projects/*/Packages/
+/Projects/*/Packages/*
+!/Projects/*/Packages/manifest.json
+# (/Builds/ と /logs/ は上の /[Bb]uilds/ と /[Ll]ogs/ で既に無視される)
+__pycache__/
+# C# の書き方の計測(#2): 大きい物は exia に置く
+/results-cs/*/raw/
+/results-cs/*/*.mp4
+/results-cs/*/plan.json
+/results-cs/*/progress.log
+/results-cs/*/ALL_DONE

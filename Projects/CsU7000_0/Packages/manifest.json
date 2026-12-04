@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "com.dsgarage.csbench": "file:../../../CsBench",
+    "com.dsgarage.csbench.modern": "file:../../../CsBenchModern",
+    "com.unity.render-pipelines.universal": "17.7.0",
+    "com.unity.ugui": "7.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}

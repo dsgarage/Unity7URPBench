@@ -1,0 +1,5 @@
+cells_total=870
+measure_cells=472
+measure_ok=472
+measure_ok_ratio=1.000
+checksum_mismatch=0
