@@ -114,9 +114,91 @@ LED パネルを光源にする GI のサンプルを、Unity 6000.3 と 7000.0 
 
 ## 仮説と実測の区別
 
-- 6000.3 と 7000 で GPU 時間や見た目に差が出るかどうかは、まだ測っていません
-- FrameTimingManager の GPU 時間が両版・両バックエンドで取れるかどうかも未確認です(取れないときは `gpu_valid_ratio` と `checks.txt` に出ます)
+- 6000.3 と 7000 で GPU 時間や見た目に差が出るかどうかは、ledgi-main-1 で測りました(下の「結果」)
+- FrameTimingManager の GPU 時間は、両版・両バックエンドで取れました(`checks.txt` の `gpu_valid` が OK)
 
 ## 結果
 
-(計測後に記入します)
+### 計測の条件
+
+- run id: `ledgi-main-1`(2026-12-07 に計測)
+- 4 構成(`u6000_3-mono`、`u6000_3-il2cpp`、`u7000_0-coreclr`、`u7000_0-il2cpp`)× 6 ケース、各ケース 2 周 × 30 秒(warm 5 秒)、1920x1080、D3D11、垂直同期オフ
+- 環境(`env.json`): CPU は 13th Gen Intel Core i7-13700K、GPU は NVIDIA GeForce RTX 4060 Ti(ドライバ 32.0.16.1088)、OS は Windows 10 Home 10.0.19045、電源設定は高パフォーマンス。URP は 6000.3 側が 17.3.0、7000 側が 17.7.0 です
+- 検査(`checks.txt`)は `ng_total=0` です。項目は `missing_done_flag`、`frames_overflow`、`ftm_overflow`、`ftm_supported`、`gpu_valid`、`screen`、`graphics_device`、`applied`、`stage`、`motion_driven`、`volume`、`shaders`、`shots`、`player_log` で、すべて OK でした
+- 表の数値は 2 周の中央値で、小数 3 桁に丸めています。括弧の中は 2 周の最小〜最大です(`ledgi_aggregate.csv`)
+
+### 見た目
+
+`ledgi_imgdiff.csv` の 56 組(7 ケース × 撮影 2 時刻 × 版の比較とバックエンドの比較)は、すべて `status=ok` でした。
+
+- 版の比較(6000.3 Mono ↔ 7000 CoreCLR、6000.3 IL2CPP ↔ 7000 IL2CPP): `mean_abs` の最大は 1.35e-5(0〜1 の尺度、set-shadow の T = 11 秒)。6000.3 IL2CPP と 7000 IL2CPP の組は、全ケース・全時刻で 0 です
+- バックエンドの比較(同じ版の中): 最大は同じく 1.35e-5(6000.3 の Mono ↔ IL2CPP、set-shadow の T = 11 秒)です。7000 の CoreCLR ↔ IL2CPP で 0 でなかったのは set-merged の T = 4 秒だけで、値は 9.6e-7 でした
+- 差が出た組はどれも Mono か CoreCLR のビルドを含み、IL2CPP どうしの比較は 0 です。差の大きさは 1e-5 程度なので、版の違いによる見た目の変化は見つかっていません
+
+比較画像は [`results-ledgi/ledgi-main-1/sheets/`](../results-ledgi/ledgi-main-1/sheets/) にあります。全ケースを並べた [`overview_t11.jpg`](../results-ledgi/ledgi-main-1/sheets/overview_t11.jpg) と、ケースごとの `<case>_t04.jpg` / `<case>_t11.jpg` です。
+
+### GPU 時間(p50)
+
+FrameTimingManager の GPU 時間の p50 です(ms)。「比」は 6000.3 に対する 7000 の値で、default は Mono → CoreCLR、il2cpp は IL2CPP → IL2CPP です(`ledgi_compare.csv`)。
+
+| ケース | 6000.3 Mono | 6000.3 IL2CPP | 7000 CoreCLR | 7000 IL2CPP | 比(default) | 比(il2cpp) |
+|---|---|---|---|---|---|---|
+| set-merged | 0.172 (0.162-0.183) | 0.183 (0.183-0.183) | 0.189 (0.189-0.189) | 0.189 (0.189-0.189) | 1.096 | 1.033 |
+| set-shadow | 2.060 (1.998-2.122) | 1.996 (1.988-2.003) | 2.058 (1.992-2.124) | 2.129 (2.129-2.129) | 0.999 | 1.067 |
+| set-mask | 0.897 (0.881-0.913) | 0.825 (0.735-0.914) | 0.830 (0.751-0.909) | 0.825 (0.740-0.910) | 0.925 | 1.001 |
+| set-shadow-fog | 4.164 (4.153-4.175) | 4.175 (4.168-4.182) | 4.078 (4.017-4.139) | 4.187 (4.181-4.192) | 0.979 | 1.003 |
+| arena-mask | 2.752 (2.670-2.835) | 2.790 (2.693-2.886) | 2.649 (2.634-2.664) | 2.737 (2.604-2.870) | 0.962 | 0.981 |
+| arena-mask-fog | 4.800 (4.683-4.916) | 4.700 (4.663-4.737) | 4.848 (4.708-4.989) | 4.794 (4.727-4.861) | 1.010 | 1.020 |
+
+- 比は 0.925〜1.096 に散りますが、1 を超える組も下回る組もあり、一方向の傾向は見えません
+- 12 組のうち 7 組は、6000.3 と 7000 の 2 周の範囲が重なっています。例として arena-mask-fog の CoreCLR は周ごとに 4.708 と 4.989 で、6000.3 Mono との差(0.048 ms)より周回の間の差のほうが大きい値です
+- 範囲が重ならなかった 5 組(set-merged の 2 組、set-shadow の il2cpp、set-shadow-fog の default、arena-mask の default)の差は 0.006〜0.133 ms です。このうち set-merged は 0.2 ms 前後の小さい値で、差は 0.006〜0.017 ms です。周回が 2 回だけなので、範囲は実際より狭く出ている可能性があります
+- 以上から、このケースの範囲では、6000.3 と 7000 で GPU 時間に一方向の差は見えず、変わらないと考えています
+
+### CPU メインスレッド時間(p50)
+
+FrameTimingManager の `cpu_main_ms` の p50 です(ms)。比の見方は GPU 時間と同じです。
+
+| ケース | 6000.3 Mono | 6000.3 IL2CPP | 7000 CoreCLR | 7000 IL2CPP | 比(default) | 比(il2cpp) |
+|---|---|---|---|---|---|---|
+| set-merged | 0.261 (0.230-0.291) | 0.279 (0.278-0.279) | 0.236 (0.236-0.237) | 0.285 (0.285-0.286) | 0.908 | 1.025 |
+| set-shadow | 0.490 (0.488-0.492) | 0.477 (0.473-0.481) | 0.420 (0.420-0.421) | 0.468 (0.467-0.468) | 0.858 | 0.980 |
+| set-mask | 0.530 (0.529-0.530) | 0.515 (0.510-0.520) | 0.472 (0.470-0.475) | 0.502 (0.501-0.504) | 0.892 | 0.976 |
+| set-shadow-fog | 0.592 (0.589-0.595) | 0.577 (0.573-0.582) | 0.513 (0.509-0.517) | 0.556 (0.549-0.562) | 0.867 | 0.962 |
+| arena-mask | 0.698 (0.693-0.704) | 0.663 (0.659-0.668) | 0.626 (0.625-0.627) | 0.655 (0.651-0.660) | 0.896 | 0.988 |
+| arena-mask-fog | 0.827 (0.817-0.837) | 0.802 (0.802-0.803) | 0.750 (0.748-0.753) | 0.782 (0.782-0.782) | 0.907 | 0.974 |
+
+- CoreCLR は Mono より、6 ケースすべてで 9〜14% 短くなりました(比 0.858〜0.908)。2 周の範囲も重なっていません
+- IL2CPP どうしの比は 0.962〜1.025 で、ほぼ同じです
+- 絶対値は 0.24〜0.83 ms です。フレーム時間(GPU 時間は 0.17〜4.8 ms)に対して小さく、fps には表れていません。`fps_avg` の比は default が 0.967〜1.029、il2cpp が 0.949〜1.040 でした(下のグラフを参照)
+
+### グラフ
+
+- [GPU 時間(p50)](../results-ledgi/ledgi-main-1/charts/gpu_ms_p50.png)
+- [CPU メインスレッド時間(p50)](../results-ledgi/ledgi-main-1/charts/cpu_main_ms_p50.png)
+- [fps(平均)](../results-ledgi/ledgi-main-1/charts/fps_avg.png)
+- ケースごとの時系列: [set-merged](../results-ledgi/ledgi-main-1/charts/timeline_set-merged.png)、[set-shadow](../results-ledgi/ledgi-main-1/charts/timeline_set-shadow.png)、[set-mask](../results-ledgi/ledgi-main-1/charts/timeline_set-mask.png)、[set-shadow-fog](../results-ledgi/ledgi-main-1/charts/timeline_set-shadow-fog.png)、[arena-mask](../results-ledgi/ledgi-main-1/charts/timeline_arena-mask.png)、[arena-mask-fog](../results-ledgi/ledgi-main-1/charts/timeline_arena-mask-fog.png)
+
+### Unity 7 へのアップグレードで分かったこと
+
+記録は `results-ledgi/upgrade/` にあります。スイッチ(`-AcceptApiUpdate` / `-ManifestFix`)は使っていません(`editor.txt` の `switches` が空)。
+
+- エラーは 0 でした(step1 / step2 とも `errors=0`、終了コード 0)
+- 元のコードに出た警告は CS0618 です。`LedGiSampleStage.cs` の 472 行目と 484 行目で、`FindObjectsSortMode` と、それを引数に取る `FindObjectsByType` が非推奨になった、という内容です。6000.3 では出ていません
+- `com.unity.pipeline` は 0.8.0-exp.1 から 1.0.1 に、URP は 17.3.0 から 17.7.0 に、manifest が自動で更新されました(`upgrade.diff`、`packages_resolved.txt`)
+- そのほかの警告は、`com.unity.pipeline` パッケージ内の `SYSLIB0023` と `CompilationPipeline.GetAssemblies` の CS0618、レンダーパイプライン側の `Deprecated.cs` の注意です。元のコードの外にあります
+- ビルドのログに `ArgumentException: Kernel 'Pattern' not found.` が出ます。4 構成のビルドすべてで 3 回ずつです。`-nographics` のエディタでビルドしたときのもので、プレイヤーでは出ていません(`checks.txt` の `shaders` と `player_log` が OK)
+
+### 動画と raw の置き場
+
+次はリポジトリに入れず、exia の `/Volumes/Disk4TB/Unity7URPBench/ledgi-ledgi-main-1/` に置いています。
+
+- 比較動画: `compare_set-shadow-fog.mp4`、`compare_arena-mask-fog.mp4`、`compare_set-shadow.mp4`(左が 6000.3 Mono、右が 7000 CoreCLR。1920x540、60fps、約 20 秒)
+- GIF: `compare_set-shadow-fog.gif` と `compare_set-shadow-fog_small.gif`
+- `raw/`(各走行の CSV、スクリーンショット、`player.log`)
+
+### まとめ
+
+- 描画結果は、IL2CPP どうしでは全ケース一致しました。Mono / CoreCLR を含む組の差は、最大でも `mean_abs` 1.35e-5 です
+- GPU 時間は、このケースの範囲では 6000.3 と 7000 で一方向の差は見えず、変わらないと考えています
+- CPU メインスレッドは CoreCLR で Mono より 1 割前後短くなりました。ただし GPU 時間が長いため、フレームレートには表れていません
