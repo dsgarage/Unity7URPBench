@@ -1,0 +1,4 @@
+ M ProjectSettings/ProjectVersion.txt
+ M ProjectSettings/ShaderGraphSettings.asset
+?? Assets/U7Bench.meta
+?? Assets/U7Bench/

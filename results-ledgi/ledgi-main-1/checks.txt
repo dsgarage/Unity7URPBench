@@ -1,0 +1,15 @@
+missing_done_flag: OK
+frames_overflow: OK
+ftm_overflow: OK
+ftm_supported: OK
+gpu_valid: OK
+screen: OK
+graphics_device: OK
+applied: OK
+stage: OK
+motion_driven: OK
+volume: OK
+shaders: OK
+shots: OK
+player_log: OK
+ng_total=0

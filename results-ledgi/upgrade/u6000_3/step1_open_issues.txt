@@ -1,0 +1,13 @@
+summary errors=0 warnings=8 source=lg_open_u6000_3_step1.log lines=4524
+
+ERRORS
+
+WARNINGS
+[1] Start importing Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.deprecated.hlsl using Guid(51fae96488b3f402a8abcda4217b37e1) (ShaderIncludeImporter) -> (artifact id: 'b293d4e8ee14b25b7c1dd0bd5a68ba08') in 0.0011519 seconds
+[1] Start importing Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityGBuffer.deprecated.hlsl using Guid(726f208616c14aa6a29cfa28e9f028dd) (ShaderIncludeImporter) -> (artifact id: 'acb87652b4d5b36c1b3ed85c6c49acaa') in 0.001282 seconds
+[1] Start importing Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl using Guid(77a6d2810aa974e0bad8b56aec6e87f4) (ShaderIncludeImporter) -> (artifact id: '42db13cb2bc5fdfdf6c2cc63243c279d') in 0.0013318 seconds
+[1] Start importing Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl using Guid(9802e36ef1c38064d9bcd7bf2e01cccb) (ShaderIncludeImporter) -> (artifact id: 'a2dbff075d600e0c8c86aeb0006f6c93') in 0.001213 seconds
+[1] Start importing Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/ShaderLibrary/Deprecated.hlsl using Guid(8ac4c7f9b9937b64885ce949fc6d6525) (ShaderIncludeImporter) -> (artifact id: '5db671767109b4023286e16313efabb7') in 0.0010373 seconds
+[1] Start importing Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonDeprecated.hlsl using Guid(ca3a5025616550a40816a5272a4f7631) (ShaderIncludeImporter) -> (artifact id: '881ac63173bade2af9d980430fb92aa7') in 0.0011711 seconds
+[1] Start importing Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl using Guid(7e363e809b854c74b30d5945820534d4) (ShaderIncludeImporter) -> (artifact id: 'd21c5b11ebdb9531968fb63b55a25b55') in 0.0020225 seconds
+[1] Start importing Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl using Guid(bfc4f24aa6eda10499234c714f82c6f2) (ShaderIncludeImporter) -> (artifact id: '6ae50d92a9fe223db2348f293f0ebfc9') in 0.0012996 seconds

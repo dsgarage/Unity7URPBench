@@ -1,0 +1,5 @@
+summary errors=0 warnings=0 source=lg_open_u6000_3_step2.log lines=497
+
+ERRORS
+
+WARNINGS

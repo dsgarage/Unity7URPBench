@@ -1,0 +1,27 @@
+summary errors=3 warnings=27 source=lg_build_u7000_0-coreclr.log lines=7943
+
+ERRORS
+[3] ArgumentException: Kernel 'Pattern' not found.
+
+WARNINGS
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Runtime\SecurityTokenManager.cs(105,34): warning SYSLIB0023: 'RNGCryptoServiceProvider' is obsolete: 'RNGCryptoServiceProvider is obsolete. To generate a random number, use one of the RandomNumberGenerator static methods instead.'
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Editor\BuildProcessors\MethodReloadLinkXml.cs(189,33): warning CS0618: 'CompilationPipeline.GetAssemblies(AssembliesType)' is obsolete: 'GetAssemblies is deprecated and will be removed in a future release. Use CompilationPipeline.GetProjects instead.'
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Editor\Previews\ScenePreview\PreviewLinkXml.cs(39,50): warning CS0618: 'CompilationPipeline.GetAssemblies(AssembliesType)' is obsolete: 'GetAssemblies is deprecated and will be removed in a future release. Use CompilationPipeline.GetProjects instead.'
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Editor\Commands\PushReloadCommand.cs(204,34): warning CS0618: 'CompilationPipeline.GetAssemblies(AssembliesType)' is obsolete: 'GetAssemblies is deprecated and will be removed in a future release. Use CompilationPipeline.GetProjects instead.'
+[2] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(472,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+[2] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(472,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[2] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(484,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+[2] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(484,47): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[2] 'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+[3] Shader warning in 'Hidden/LedGiSample/Fog': array reference cannot be used as an l-value; not natively addressable, forcing loop to unroll at Assets/_LedGiSample/LedGiSampleFog.shader(110) (on dx11)
+[1] Shader warning in 'LedGiSample': integer divides may be much slower, try using uints if possible. at kernel VolumeUpdate at Assets/_LedGiSample/LedGiSample.compute(147) (on dx11)
+[1] Shader warning in 'LedGiSample': integer modulus may be much slower, try using uints if possible. at kernel VolumeUpdate at Assets/_LedGiSample/LedGiSample.compute(151) (on dx11)
+[1] Shader warning in 'LedGiSample': integer divides may be much slower, try using uints if possible. at kernel VolumeUpdate at Assets/_LedGiSample/LedGiSample.compute(152) (on dx11)
+[1] Shader warning in 'LedGiSample': integer divides may be much slower, try using uints if possible. at kernel VolumeUpdate at Assets/_LedGiSample/LedGiSample.compute(154) (on dx11)
+[1] Shader warning in 'LedGiSample': integer modulus may be much slower, try using uints if possible. at kernel VolumeUpdate at Assets/_LedGiSample/LedGiSample.compute(154) (on dx11)
+    finished in 0.02 seconds. Local cache hits 0, remote cache hits 0, compiled 4 variants
+[1]  0.2 kb	 0.0% Packages/com.unity.render-pipelines.universal/Runtime/Debug/UniversalRenderPipelineVolumeDebugSettings.deprecated.cs
+[1]  0.1 kb	 0.0% Packages/com.unity.render-pipelines.core/Runtime/RenderGraph/Deprecated.cs
+[1]  0.1 kb	 0.0% Packages/com.unity.render-pipelines.universal/Runtime/Deprecated.cs
+[1]  0.1 kb	 0.0% Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.cs
+[1]  0.1 kb	 0.0% Packages/com.unity.render-pipelines.core/Runtime/Deprecated.cs

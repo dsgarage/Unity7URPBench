@@ -1,0 +1,42 @@
+summary errors=0 warnings=38 source=lg_open_u7000_0_step1.log lines=5798
+
+ERRORS
+
+WARNINGS
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Runtime\SecurityTokenManager.cs(105,34): warning SYSLIB0023: 'RNGCryptoServiceProvider' is obsolete: 'RNGCryptoServiceProvider is obsolete. To generate a random number, use one of the RandomNumberGenerator static methods instead.' (https://aka.ms/dotnet-warnings/SYSLIB0023)
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Editor\BuildProcessors\MethodReloadLinkXml.cs(189,33): warning CS0618: 'CompilationPipeline.GetAssemblies(AssembliesType)' is obsolete: 'GetAssemblies is deprecated and will be removed in a future release. Use CompilationPipeline.GetProjects instead.'
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Editor\Previews\ScenePreview\PreviewLinkXml.cs(39,50): warning CS0618: 'CompilationPipeline.GetAssemblies(AssembliesType)' is obsolete: 'GetAssemblies is deprecated and will be removed in a future release. Use CompilationPipeline.GetProjects instead.'
+[1] C:\Users\<user>\U7L\u7000_0\Library\PackageCache\com.unity.pipeline@c0af79690db1\Editor\Commands\PushReloadCommand.cs(204,34): warning CS0618: 'CompilationPipeline.GetAssemblies(AssembliesType)' is obsolete: 'GetAssemblies is deprecated and will be removed in a future release. Use CompilationPipeline.GetProjects instead.'
+[1] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(472,68): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+[1] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(472,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[1] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(484,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+[1] C:\Users\<user>\U7L\u7000_0\Assets\_LedGiSample\LedGiSampleStage.cs(484,47): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[2] 'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+[1] Importing 'GUID: 501294f78a9e249538247b7e4af97d97 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 51fae96488b3f402a8abcda4217b37e1 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 726f208616c14aa6a29cfa28e9f028dd - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/UnityGBuffer.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 828119ddb2d9449169220134df2fae00 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/ObjectMotionVectors.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: a225464041fa14d28b8f609d547ddf40 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/BRDF.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: c25355049b83f4351be6cfc4052d8dd6 - Path: Packages/com.unity.render-pipelines.universal/Shaders/LitInput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: c322299d0b4794980b8770f03f282c5c - Path: Packages/com.unity.render-pipelines.universal/Shaders/SimpleLitInput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 74a6b8a728ed4672bb70650b8986231b - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: b4ffe31a36bbc4031a037408800d72fb - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 77a6d2810aa974e0bad8b56aec6e87f4 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 97c1979a98776434bb806547985ae69a - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 883b44297912e43b188616a1ee0b1417 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 9802e36ef1c38064d9bcd7bf2e01cccb - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/Deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: f8e1f59ca40dc4716a73b2127c719edf - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 5997942a9f03d4776a85853b284fc884 - Path: Packages/com.unity.render-pipelines.universal/Runtime/VFXGraph/Shaders/VFXCommon.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 5af35a738600346669f40fadce0630df - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 8ac4c7f9b9937b64885ce949fc6d6525 - Path: Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/ShaderLibrary/Deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: ca3a5025616550a40816a5272a4f7631 - Path: Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonDeprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: bb15f599527f5401bbc966539376993c - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/Debug/Debugging3D.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: ac0577e0f34b94a23a1625b3af6bd551 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInputFunctions.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 1db191e79910a47018911b339d7f4dd0 - Path: Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesSimpleLitInput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 3d5b7fc5c64494acdba8e4d879b515d2 - Path: Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlitInput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 9d99a600587424fc5b9b68920172dc48 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/ParticlesInstancing.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 2e90baa3e13824bbfa3517389f68743d - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/Particles.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 7e363e809b854c74b30d5945820534d4 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/ForwardPlusKeyword.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: 8e8119f247d6b453a907fc670f84e70b - Path: Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesLitInput.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: cea1afa18f4a3489f912c595040a8e97 - Path: Packages/com.unity.render-pipelines.universal/ShaderLibrary/GlobalIllumination.deprecated.hlsl' with importer (ShaderIncludeImporter)
+[1] Importing 'GUID: bfc4f24aa6eda10499234c714f82c6f2 - Path: Packages/com.unity.shadergraph/Editor/Generation/Targets/BuiltIn/ShaderLibrary/ShaderVariablesFunctions.deprecated.hlsl' with importer (ShaderIncludeImporter)

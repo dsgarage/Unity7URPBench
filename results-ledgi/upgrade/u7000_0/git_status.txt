@@ -1,0 +1,18 @@
+ M Assets/DefaultVolumeProfile.asset
+ M Assets/Settings/URP-Asset.asset
+ M Assets/UniversalRenderPipelineGlobalSettings.asset
+ M Packages/manifest.json
+ M Packages/packages-lock.json
+ M ProjectSettings/GraphicsSettings.asset
+ M ProjectSettings/ProjectVersion.txt
+ M ProjectSettings/ShaderGraphSettings.asset
+ M ProjectSettings/URPProjectSettings.asset
+?? Assets/Assembly-CSharp-Editor.Analyzers.gen.props
+?? Assets/Assembly-CSharp.Analyzers.gen.props
+?? Assets/U7Bench.meta
+?? Assets/U7Bench/
+?? NuGet.config
+?? ProjectSettings/PackageManager.policy
+?? ProjectSettings/PhysicsCoreProjectSettings2D.asset
+?? ProjectSettings/ProjectAuditorSettings.asset
+?? global.json

@@ -1,0 +1,7 @@
+version=u6000_3
+editor=C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe
+commit=cbbbfa227179fc037eafa3fdb1ba08d2f0ed92fe
+date=2026-12-07T18:24:11
+switches=
+step1_exit=0
+step2_exit=0
