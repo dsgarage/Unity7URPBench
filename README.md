@@ -55,3 +55,25 @@ Unity 6000.3(Mono / IL2CPP)と Unity 7000.0 アルファ(CoreCLR / IL2CPP)で、
 
 - 走行が途中で止まったときは `...wave_run.ps1 -RunId <id> -Resume'`。終わった項目は飛ばし、途中の項目は `_incomplete_` に退避してやり直します。winpc を再起動したあとは、ユーザーがログインしてから実行します
 - 計測中は winpc にログインしたまま、ロックしない・画面をスリープさせない・ほかの窓を前に出さない
+
+## LED パネルの GI(#7)
+
+Unity 6000.3 と 7000.0 アルファで、LED パネルを光源にする GI のサンプル(Yothuba3/unity-led-gi、MIT)を同じ条件で動かし、アップグレード時のエラーと警告、CPU / GPU 時間、見た目の差を記録します。仕様と読み方は [docs/led-gi.md](docs/led-gi.md) にあります。
+
+- `LedGiBench/`: 計測用の C#(元リポジトリの `Assets/U7Bench/` に差し込む。元のコードは変えません)と、元リポジトリの固定値 `upstream.json`
+- `tools/ledgi/`: 集計・見た目の比較・グラフ・動画・ログ抽出(Python)
+- `tools/winpc/lg_*.ps1`: winpc での準備・ビルド・実行・後処理(元リポジトリの作業コピーは `C:\Users\dsgar\U7L\u6000_3` と `u7000_0`)
+- `results-ledgi/<runid>/`: 結果(小さい物だけ。大きい物は exia の `/Volumes/Disk4TB/Unity7URPBench/ledgi-<runid>/`)。アップグレードの記録は `results-ledgi/upgrade/<版>/`
+
+手順(`...` は `ssh winpc 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\dsgar\U7C\tools\winpc\` の略):
+
+1. 変更を push する
+2. 同期: `...cs_sync.ps1 -Ref <branch>'`
+3. 準備: `...lg_prepare.ps1 -Version all'`(元リポジトリを clone し、各版で 2 回開いてエラーと警告を記録。止まったらエラーを見て判断する。やり直しは `-Fresh`)
+4. ビルド: `...lg_build.ps1 -Label all'`
+5. 走行: `...lg_run.ps1 -RunId <id>'`(確認だけなら `-Quick`)→ `...lg_status.ps1 -RunId <id>'` で `ALL_DONE=True` になるまで繰り返す
+6. 後処理: `...lg_post.ps1 -RunId <id>'`(`checks.txt` の `ng_total=0` を確かめる)
+7. 取り込み: 小さい物を `scp` で `results-ledgi/<id>/` に取り、大きい物(`raw/`、MP4、GIF)は exia に置く
+
+- 走行が途中で止まったときは `...lg_run.ps1 -RunId <id> -Resume'`
+- 計測中は winpc にログインしたまま、ロックしない・画面をスリープさせない・ほかの窓を前に出さない

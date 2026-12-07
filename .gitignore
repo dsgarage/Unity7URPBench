@@ -161,3 +161,10 @@ __pycache__/
 /results-wave/*/plan.json
 /results-wave/*/progress.log
 /results-wave/*/ALL_DONE
+# LED パネルの GI(#7): 大きい物は exia に置く
+/results-ledgi/*/raw/
+/results-ledgi/*/*.mp4
+/results-ledgi/*/*.gif
+/results-ledgi/*/plan.json
+/results-ledgi/*/progress.log
+/results-ledgi/*/ALL_DONE
